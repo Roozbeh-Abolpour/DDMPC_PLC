@@ -1,0 +1,89 @@
+﻿FUNCTION_BLOCK "RLS"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      H : Array[0..99] of Real;
+      y : Array[0..99] of Real;
+      nt : Int;
+      ny : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      theta : Array[0..99] of Real;
+   END_VAR
+
+   VAR 
+      P : Array[0..99] of Real;
+      theta_in : Array[0..99] of Real;
+      init : Bool;
+   END_VAR
+
+   VAR_TEMP 
+      HT : Array[0..99] of Real;
+      HPHT : Array[0..99] of Real;
+      IpHPHT : Array[0..99] of Real;
+      IpHPHTinv : Array[0..99] of Real;
+      PHT : Array[0..99] of Real;
+      HP : Array[0..99] of Real;
+      DP : Array[0..99] of Real;
+      K : Array[0..99] of Real;
+      yh : Array[0..99] of Real;
+      yt : Array[0..99] of Real;
+      thetabar : Array[0..99] of Real;
+      i : Int;
+      j : Int;
+      tmp : Real;
+   END_VAR
+
+
+BEGIN
+	IF #init THEN
+	    "Mul"(A := #H,B := #theta_in,nra := #ny,nca := #nt,nrb := #nt,ncb := 1,C => #yh);
+	    FOR #i := 0 TO #ny - 1 DO
+	        #yt[#i] := #y[#i] - #yh[#i];
+	    END_FOR;
+	    
+	    "Transpose"(A := #H,nr := #ny,nc := #nt,At => #HT);
+	    "Congruence"(A := #HT,B := #P,ni := #nt,no := #ny,C => #HPHT);
+	    "Eye"(n := #ny,I => #IpHPHT);
+	    "AddInPlace"(A := #IpHPHT,B := #HPHT,nr := #ny,nc := #ny);
+	    "CholInv"(A := #IpHPHT,n := #ny,Ainv => #IpHPHTinv);
+	    "Mul"(A := #P,B := #HT,nra := #nt,nca := #nt,nrb := #nt,ncb := #ny,C => #PHT);
+	    "Mul"(A := #PHT,B := #IpHPHTinv,nra := #nt,nca := #ny,nrb := #ny,ncb := #ny,C => #K);
+	    "Mul"(A := #K,B := #yt,nra := #nt,nca := #ny,nrb := #ny,ncb := 1,C => #thetabar);
+	    FOR #i := 0 TO #nt - 1 DO
+	        #theta_in[#i] := #theta_in[#i] + #thetabar[#i];
+	    END_FOR;
+	    "Mul"(A := #H,B := #P,nra := #ny,nca := #nt,nrb := #nt,ncb := #nt,C => #HP);
+	    "Mul"(A := #K,B := #HP,nra := #nt,nca := #ny,nrb := #ny,ncb := #nt,C => #DP);
+	    
+	    
+	    FOR #i := 0 TO #nt - 1 DO
+	        FOR #j := 0 TO #nt - 1 DO
+	            #P[#i * #nt + #j] := #P[#i * #nt + #j] - #DP[#i * #nt + #j];
+	        END_FOR;
+	    END_FOR;
+	    
+	    FOR #i := 0 TO #nt - 1 DO
+	        FOR #j := #i + 1 TO #nt - 1 DO
+	            #tmp := 0.5 * (#P[#i * #nt + #j] + #P[#j * #nt + #i]);
+	            #P[#i * #nt + #j] := #tmp;
+	            #P[#j * #nt + #i] := #tmp;
+	        END_FOR;
+	    END_FOR;
+	    #theta := #theta_in;
+	    
+	ELSE
+	    FOR #i := 0 TO #nt - 1 DO
+	        #theta_in[#i] := 0.1;
+	    END_FOR;
+	    "Eye"(n := #nt,I => #P);
+	    "ScalarMulInPlace"(A := #P,nc := #nt,nr := #nt,c := 1000);
+	    #init := TRUE;
+	    #theta := #theta_in;
+	END_IF;
+	
+	
+	
+END_FUNCTION_BLOCK
+

@@ -1,0 +1,28 @@
+﻿FUNCTION "Congruence" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      A : Array[0..99] of Real;
+      B : Array[0..99] of Real;
+      ni : Int;
+      no : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      C : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      T1 : Array[0..99] of Real;
+      T2 : Array[0..99] of Real;
+   END_VAR
+
+
+BEGIN
+	"Mul"(A := #B,B := #A,nra := #ni,nca := #ni,nrb := #ni,ncb := #no,C => #T1);
+	"Transpose"(A:=#A,nr:=#ni,nc:=#no,At=>#T2);
+	"Mul"(A := #T2,B := #T1,nra := #no,nca := #ni,nrb := #ni,ncb := #no,C => #C);
+	
+	
+END_FUNCTION
+

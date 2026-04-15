@@ -1,0 +1,70 @@
+﻿FUNCTION "Predict" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      A : Array[0..99] of Real;
+      B : Array[0..99] of Real;
+      C : Array[0..99] of Real;
+      D : Array[0..99] of Real;
+      n : Int;
+      nu : Int;
+      ny : Int;
+      np : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      G : Array[0..99] of Real;
+      H : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      i : Int;
+      j : Int;
+      k : Int;
+      l : Int;
+      s : Real;
+      T : Array[0..99] of Real;
+      Tb : Array[0..99] of Real;
+      Gb : Array[0..99] of Real;
+   END_VAR
+
+
+BEGIN
+	#T := #C;
+	FOR #i := 0 TO #np - 1 DO
+	    FOR #j := 0 TO #ny - 1 DO
+	        FOR #k := 0 TO #n - 1 DO
+	            #Gb[(#i * #ny + #j) * #n + #k] := #T[#j * #n + #k];
+	        END_FOR;
+	    END_FOR;
+	    "Mul"(A := #T,B := #A,nra := #ny,nca := #n,nrb := #n,ncb := #n,C => #Tb);
+	    #T := #Tb;
+	END_FOR;
+	
+	
+	FOR #i := 0 TO #np - 1 DO
+	    FOR #j := 0 TO #np - 1 DO
+	        IF #i >= #j THEN
+	            IF #i = #j THEN
+	                #T := #D;
+	            ELSE
+	                FOR #k := 0 TO #ny - 1 DO
+	                    FOR #l := 0 TO #n - 1 DO
+	                        #T[#k * #n + #l] := #Gb[((#i - #j - 1) * #ny + #k) * #n + #l];
+	                    END_FOR;
+	                END_FOR;
+	                "Mul"(A := #T,B := #B,nra := #ny,nca := #n,nrb := #n,ncb := #nu,C => #Tb);
+	                #T := #Tb;
+	            END_IF;
+	            FOR #k := 0 TO #ny - 1 DO
+	                FOR #l := 0 TO #nu - 1 DO
+	                    #H[(#i * #ny + #k) * #nu * #np + (#j * #nu + #l)] := #T[#k * #nu + #l];
+	                END_FOR;
+	            END_FOR;
+	        END_IF;
+	    END_FOR;
+	END_FOR;
+	
+	#G := #Gb;
+END_FUNCTION
+

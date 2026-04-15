@@ -1,0 +1,24 @@
+﻿FUNCTION "ScalarMulInPlace" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      nr : Int;
+      nc : Int;
+      c : Real;
+   END_VAR
+
+   VAR_IN_OUT 
+      A : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      it : Int;
+   END_VAR
+
+
+BEGIN
+	FOR #it := 0 TO #nr * #nc - 1 DO
+	    #A[#it] := #A[#it] * #c;
+	END_FOR;
+END_FUNCTION
+

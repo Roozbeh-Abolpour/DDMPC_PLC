@@ -1,0 +1,93 @@
+﻿FUNCTION "QuadProg" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      Q : Array[0..99] of Real;
+      c : Array[0..99] of Real;
+      A : Array[0..99] of Real;
+      b : Array[0..99] of Real;
+      n : Int;
+      m : Int;
+      itmax : Int;
+      r_init : Real;
+      r_stop : Real;
+   END_VAR
+
+   VAR_OUTPUT 
+      x : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      rc : Real;
+      rn : Real;
+      feas : Bool;
+      it : Int;
+      i : Int;
+      j : Int;
+      k : Int;
+      res : Real;
+      xc : Array[0..99] of Real;
+      v : Array[0..99] of Real;
+      g : Array[0..99] of Real;
+      gT : Array[0..99] of Real;
+      t1 : Array[0..99] of Real;
+      t2 : Array[0..99] of Real;
+      t1T : Array[0..99] of Real;
+      Pc : Array[0..99] of Real;
+      T3 : Array[0..99] of Real;
+      t4 : Array[0..99] of Real;
+   END_VAR
+
+
+BEGIN
+	#rn := INT_TO_REAL(#n);
+	"Eye"(n := #n,I => #Pc);
+	#it := 0;
+	"ScalarMulInPlace"(A := #Pc,c := #r_init,nr := #n,nc := #n);
+	#rc := #r_init;
+	FOR #j := 0 TO #n - 1 DO
+	    #xc[#j] := 0.0;
+	END_FOR;
+	WHILE #it < #itmax AND #rc > #r_stop DO
+	    #feas := TRUE;
+	    FOR #j := 0 TO #m - 1 DO
+	        "Row"(A := #A,nr := #m,nc := #n,k := #j,v => #v);
+	        "Dot"(a := #v,b := #xc,n := #n,d => #res);
+	        #res := #res - #b[#j];
+	        IF #res >= 0.0001 AND #feas THEN
+	            #g := #v;
+	            #feas := FALSE;
+	        END_IF;
+	    END_FOR;
+	    IF #feas THEN
+	        "Mul"(A := #Q,B := #xc,nca := #n,nra := #n,nrb := #n,ncb := 1,C => #gT);
+	        "AddInPlace"(A := #gT,B := #c,nr := #n,nc := 1);
+	        "Transpose"(A := #gT,At => #g,nr := #n,nc := 1);
+	    END_IF;
+	    "Transpose"(A := #g,At => #gT,nr := 1,nc := #n);
+	    "Mul"(A:=#Pc,B:=#gT,nra:=#n,nca:=#n,nrb:=#n,ncb:=1,C=>#t4);
+	    "Dot"(a := #t4,b := #g,n := #n,d => #res);
+	    IF #res<=0.0000001 THEN
+	        EXIT;
+	    END_IF;
+	    "ScalarMulInPlace"(A := #g,c := 1.0 / SQRT(#res),nr := 1,nc := #n);
+	    "Transpose"(A := #g,At => #gT,nr := 1,nc := #n);
+	    "Mul"(A := #Pc,B := #gT,nra := #n,nca := #n,nrb := #n,ncb := 1,C => #t1);
+	    "ScalarMul"(A := #t1,c := -1.0 / (#rn + 1.0),nr := #n,nc := 1,B => #t2);
+	    "AddInPlace"(A := #xc,B := #t2,nr := #n,nc := 1);
+	    "Transpose"(A := #t1,At => #t1T,nr := #n,nc := 1);
+	    "Mul"(A := #t1,B := #t1T,nra := #n,nca := 1,nrb := 1,ncb := #n,C => #T3);
+	    "ScalarMulInPlace"(A := #T3,c := -2.0 / (#rn + 1),nr := #n,nc := #n);
+	    "AddInPlace"(A := #Pc,B := #T3,nr := #n,nc := #n);
+	    "ScalarMulInPlace"(A := #Pc,c := (#rn * #rn) / (#rn * #rn - 1),nr := #n,nc := #n);
+	    "Trace"(A := #Pc,n := #n,v => #rc);
+	    #rc := #rc / #rn;
+	    #it := #it + 1;
+	END_WHILE;
+	
+	FOR #j := 0 TO #n - 1 DO
+	    #x[#j] := #xc[#j];
+	END_FOR;
+	
+END_FUNCTION
+

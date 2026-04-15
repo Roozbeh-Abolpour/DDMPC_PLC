@@ -1,0 +1,92 @@
+﻿FUNCTION_BLOCK "DDMPC"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      x : Array[0..99] of Real;
+      u : Array[0..99] of Real;
+      y : Array[0..99] of Real;
+      umin : Array[0..99] of Real;
+      umax : Array[0..99] of Real;
+      ymin : Array[0..99] of Real;
+      ymax : Array[0..99] of Real;
+      yref : Array[0..99] of Real;
+      Wu : Array[0..99] of Real;
+      Wy : Array[0..99] of Real;
+      n : Int;
+      nu : Int;
+      ny : Int;
+      np : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      uc : Array[0..99] of Real;
+   END_VAR
+
+   VAR 
+      init : Bool;
+      LinReg_inst { S7_SetPoint := 'False'} : "LinReg";
+      RLS_inst : "RLS";
+   END_VAR
+
+   VAR_TEMP 
+      H : Array[0..99] of Real;
+      z : Array[0..99] of Real;
+      theta : Array[0..99] of Real;
+      A : Array[0..99] of Real;
+      B : Array[0..99] of Real;
+      C : Array[0..99] of Real;
+      D : Array[0..99] of Real;
+      G : Array[0..99] of Real;
+      enp : Array[0..99] of Real;
+      tyref : Array[0..99] of Real;
+      t : Array[0..99] of Real;
+      i : Int;
+      Inp : Array[0..99] of Real;
+      TWu : Array[0..99] of Real;
+      TWy : Array[0..99] of Real;
+      HT : Array[0..99] of Real;
+      T2 : Array[0..99] of Real;
+      t3 : Array[0..99] of Real;
+      Aq : Array[0..99] of Real;
+      bq : Array[0..99] of Real;
+      Qq : Array[0..99] of Real;
+      cq : Array[0..99] of Real;
+      us : Array[0..99] of Real;
+      it : Int;
+   END_VAR
+
+
+BEGIN
+	#LinReg_inst(x := #x,u := #u,y := #y,n := #n,nu := #nu,ny := #ny,H => #H,z => #z);
+	#RLS_inst(H := #H,y := #z,ny := #ny + #n,nt := #n * #n + #n * #nu + #n * #ny + #nu * #ny,theta=>#theta);
+	"ExtractSys"(theta := #theta,n := #n,nu := #nu,ny := #ny,A => #A,B => #B,C => #C,D => #D);
+	"Predict"(A:=#A,B:=#B,C:=#C,D:=#D,n:=#n,nu:=#nu,ny:=#ny,np:=#np,H=>#H,G=>#G);
+	
+	"Ones"(A => #enp,nr := #np,nc := 1);
+	"Kron"(A := #enp,B := #yref,nra := #np,nca := 1,nrb := #ny,ncb := 1,C => #tyref);
+	"Mul"(A := #G,B := #x,nra := #np * #ny,nca := #n,ncb := 1,nrb := #n,C => #t);
+	FOR #i := 0 TO #np * #ny - 1 DO
+	    #t[#i] := #t[#i] - #tyref[#i];
+	END_FOR;
+	
+	"Eye"(I => #Inp,n := #np);
+	"Kron"(A := #Inp,B := #Wu,nra := #np,nca := #np,nrb := #nu,ncb := #nu,C => #TWu);
+	"Kron"(A := #Inp,B := #Wy,nra := #np,nca := #np,nrb := #ny,ncb := #ny,C => #TWy);
+	"Transpose"(A := #H,nr := #ny * #np,nc := #np * #nu,At => #HT);
+	"Mul"(A := #HT,B := #TWy,C => #T2,nra := #np * #nu,nca := #np * #ny,nrb := #np * #ny,ncb := #ny * #np);
+	"Mul"(A := #T2,B := #t,C => #cq,nra := #np * #nu,nca := #np * #ny,nrb := #np * #ny,ncb := 1);
+	"MPCBounds"(A => #Aq,b => #bq,umin := #umin,umax := #umax,ymin := #ymin,ymax := #ymax,n := #n,nu := #nu,ny := #ny,np := #np,G := #G,H := #H,x := #x);
+	
+	"Congruence"(A := #H,B := #TWy,ni := #np * #ny,no := #np * #nu,C => #Qq);
+	"AddInPlace"(A := #Qq,B := #TWu,nr := #np * #nu,nc := #np * #nu);
+	
+	"QuadProg"(A := #Aq,b := #bq,Q := #Qq,c := #cq,n := #nu * #np,m := 2 * #nu * #np + 2 * #ny * #np,itmax := 1000,r_init := 100,r_stop := 0.001,x => #us);
+	
+	FOR #it := 0 TO #nu - 1 DO
+	    #uc[#it] := #us[#it];
+	END_FOR;
+	
+	
+	
+END_FUNCTION_BLOCK
+

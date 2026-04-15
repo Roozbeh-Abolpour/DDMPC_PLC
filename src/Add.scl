@@ -1,0 +1,29 @@
+﻿FUNCTION "Add" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      A : Array[0..99] of Real;
+      B : Array[0..99] of Real;
+      nr : Int;
+      nc : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      C : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      i : Int;
+      j : Int;
+   END_VAR
+
+
+BEGIN
+	FOR #i := 0 TO #nr - 1 DO
+	    FOR #j := 0 TO #nc - 1 DO
+	        #C[#i * #nc + #j] := #A[#i * #nc + #j] + #B[#i * #nc + #j];
+	    END_FOR;
+	END_FOR;
+	
+END_FUNCTION
+

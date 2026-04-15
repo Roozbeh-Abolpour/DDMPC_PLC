@@ -1,0 +1,20 @@
+﻿FUNCTION_BLOCK "Plant"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      u : Array[0..99] of Real;
+      x_in : Array[0..99] of Real;
+   END_VAR
+
+   VAR_OUTPUT 
+      x : Array[0..99] of Real;
+      y : Array[0..99] of Real;
+   END_VAR
+
+
+BEGIN
+	#x[0] := 0.7 * #x_in[0] + 0.2 * #x_in[1] + 0.25 * #u[0];
+	#x[1] := -0.15 * #x_in[0] + 0.6 * #x_in[1] + 0.1 * SIN(#x_in[0]) + 0.2 * #u[0];
+	#y[0] := #x[0] + 0.3 * #x[1] + 0.05 * #x[0] * #x[0];
+END_FUNCTION_BLOCK
+

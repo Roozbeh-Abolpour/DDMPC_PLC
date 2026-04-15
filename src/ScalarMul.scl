@@ -1,0 +1,25 @@
+﻿FUNCTION "ScalarMul" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      A : Array[0..99] of Real;
+      nr : Int;
+      nc : Int;
+      c : Real;
+   END_VAR
+
+   VAR_OUTPUT 
+      B : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      it : Int;
+   END_VAR
+
+
+BEGIN
+	    FOR #it := 0 TO #nr * #nc - 1 DO
+	        #B[#it] := #A[#it] * #c;
+	    END_FOR;
+END_FUNCTION
+

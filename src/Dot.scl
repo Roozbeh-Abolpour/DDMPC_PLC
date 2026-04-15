@@ -1,0 +1,25 @@
+﻿FUNCTION "Dot" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      a : Array[0..99] of Real;
+      b : Array[0..99] of Real;
+      n : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      d : Real;
+   END_VAR
+
+   VAR_TEMP 
+      i : Int;
+   END_VAR
+
+
+BEGIN
+	#d := 0;
+	FOR #i := 0 TO #n - 1 DO
+	    #d := #d + #a[#i] * #b[#i];
+	END_FOR;
+END_FUNCTION
+

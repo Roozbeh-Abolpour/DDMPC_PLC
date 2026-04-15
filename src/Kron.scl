@@ -1,0 +1,36 @@
+﻿FUNCTION "Kron" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      A : Array[0..99] of Real;
+      B : Array[0..99] of Real;
+      nra : Int;
+      nca : Int;
+      nrb : Int;
+      ncb : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      C : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      i : Int;
+      j : Int;
+      k : Int;
+      l : Int;
+   END_VAR
+
+
+BEGIN
+	FOR #i := 0 TO #nra - 1 DO
+	    FOR #j := 0 TO #nca - 1 DO
+	        FOR #k := 0 TO #nrb - 1 DO
+	            FOR #l := 0 TO #ncb - 1 DO
+	                #C[(#i * #nrb + #k) * (#nca * #ncb) + (#j * #ncb + #l)] := #A[#i * #nca + #j] * #B[#k * #ncb + #l];
+	            END_FOR;
+	        END_FOR;
+	    END_FOR;
+	END_FOR;
+END_FUNCTION
+

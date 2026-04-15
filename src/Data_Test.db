@@ -1,0 +1,39 @@
+﻿DATA_BLOCK "Data_Test"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+   VAR 
+      x : Array[0..99] of Real;
+      u : Array[0..99] of Real;
+      y : Array[0..99] of Real;
+      umin : Array[0..99] of Real;
+      umax : Array[0..99] of Real;
+      ymin : Array[0..99] of Real;
+      ymax : Array[0..99] of Real;
+      yref : Array[0..99] of Real;
+      Wu : Array[0..99] of Real;
+      Wy : Array[0..99] of Real;
+      n : Int;
+      nu : Int;
+      ny : Int;
+      np : Int;
+   END_VAR
+
+
+BEGIN
+   x[0] := 1.0;
+   x[1] := -0.1;
+   umin[0] := -5.0;
+   umax[0] := 5.0;
+   ymin[0] := -10.0;
+   ymax[0] := 10.0;
+   yref[0] := 1.0;
+   Wu[0] := 0.01;
+   Wy[0] := 1.0;
+   n := 2;
+   nu := 1;
+   ny := 1;
+   np := 5;
+
+END_DATA_BLOCK
+

@@ -1,0 +1,37 @@
+﻿FUNCTION "Mul" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      A : Array[0..99] of Real;
+      B : Array[0..99] of Real;
+      nra : Int;
+      nca : Int;
+      nrb : Int;
+      ncb : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      C : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      i : Int;
+      j : Int;
+      k : Int;
+      d : Real;
+   END_VAR
+
+
+BEGIN
+	    FOR #i := 0 TO #nra - 1 DO
+	        FOR #j := 0 TO #ncb - 1 DO
+	            #d := 0;
+	            FOR #k := 0 TO #nca - 1 DO
+	                #d := #d + #A[#i * #nca + #k] * #B[#k * #ncb + #j];
+	            END_FOR;
+	            #C[#i * #ncb + #j] := #d;
+	        END_FOR;
+	    END_FOR;
+	    
+END_FUNCTION
+

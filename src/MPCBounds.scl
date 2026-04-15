@@ -1,0 +1,97 @@
+﻿FUNCTION "MPCBounds" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      umin : Array[0..99] of Real;
+      umax : Array[0..99] of Real;
+      ymin : Array[0..99] of Real;
+      ymax : Array[0..99] of Real;
+      n : Int;
+      nu : Int;
+      ny : Int;
+      np : Int;
+      G : Array[0..99] of Real;
+      H : Array[0..99] of Real;
+      x : Array[0..99] of Real;
+   END_VAR
+
+   VAR_OUTPUT 
+      A : Array[0..99] of Real;
+      b : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      e : Array[0..99] of Real;
+      tumin : Array[0..99] of Real;
+      tumax : Array[0..99] of Real;
+      tymin : Array[0..99] of Real;
+      tymax : Array[0..99] of Real;
+      t : Array[0..99] of Real;
+      it1 : Int;
+      it2 : Int;
+   END_VAR
+
+
+BEGIN
+	"Ones"(A => #e,nr := #np,nc := 1);
+	"Kron"(A := #e,B := #ymin,nra := #np,nca := 1,nrb := #ny,ncb := 1,C => #tymin);
+	"Kron"(A := #e,B := #ymax,nra := #np,nca := 1,nrb := #ny,ncb := 1,C => #tymax);
+	"Kron"(A := #e,B := #umin,nra := #np,nca := 1,nrb := #nu,ncb := 1,C => #tumin);
+	"Kron"(A := #e,B := #umax,nra := #np,nca := 1,nrb := #nu,ncb := 1,C => #tumax);
+	"Mul"(A:=#G, B:=#x, nra:=#ny*#np,nca:=#n,nrb:=#n,ncb:=1,C=>#t);
+	
+	FOR #it1 := 0 TO #nu * #np - 1 DO
+	    FOR #it2 := 0 TO #nu * #np - 1 DO
+	        IF #it1 = #it2 THEN
+	            #A[#it1 * #nu * #np + #it2] := 1.0;
+	        ELSE
+	            #A[#it1 * #nu * #np + #it2] := 0.0;
+	        END_IF;
+	    END_FOR;
+	END_FOR;
+	
+	
+	FOR #it1 := 0 TO #nu * #np - 1 DO
+	    FOR #it2 := 0 TO #nu * #np - 1 DO
+	        IF #it1 = #it2 THEN
+	            #A[(#nu * #np + #it1) * #nu * #np + #it2] := -1.0;
+	        ELSE
+	            #A[(#nu * #np + #it1) * #nu * #np + #it2] := 0.0;
+	        END_IF;
+	    END_FOR;
+	END_FOR;
+	
+	
+	FOR #it1 := 0 TO #ny * #np - 1 DO
+	    FOR #it2 := 0 TO #nu * #np - 1 DO
+	        #A[(2 * #nu * #np + #it1) * #nu * #np + #it2] := #H[#it1 * #nu * #np + #it2];
+	    END_FOR;
+	END_FOR;
+	
+	
+	FOR #it1 := 0 TO #ny * #np - 1 DO
+	    FOR #it2 := 0 TO #nu * #np - 1 DO
+	        #A[(2 * #nu * #np + #ny * #np + #it1) * #nu * #np + #it2] := - #H[#it1 * #nu * #np + #it2];
+	    END_FOR;
+	END_FOR;
+	
+	FOR #it1 := 0 TO #nu * #np - 1 DO
+	    #b[#it1] := #tumax[#it1];
+	END_FOR;
+	
+	FOR #it1 := 0 TO #nu * #np - 1 DO
+	    #b[#nu * #np + #it1] := - #tumin[#it1];
+	END_FOR;
+	
+	
+	FOR #it1 := 0 TO #ny * #np - 1 DO
+	    #b[2 * #nu * #np + #it1] := #tymax[#it1] - #t[#it1];
+	END_FOR;
+	
+	
+	FOR #it1 := 0 TO #ny * #np - 1 DO
+	    #b[2 * #nu * #np + #ny * #np + #it1] := - #tymin[#it1] + #t[#it1];
+	END_FOR;
+	
+END_FUNCTION
+

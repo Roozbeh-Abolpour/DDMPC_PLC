@@ -1,0 +1,68 @@
+﻿FUNCTION "CholInv" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      A : Array[0..99] of Real;
+      n : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      Ainv : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      i : Int;
+      j : Int;
+      k : Int;
+      s : Real;
+      L : Array[0..99] of Real;
+      Lt : Array[0..99] of Real;
+   END_VAR
+
+
+BEGIN
+	FOR #i := 0 TO #n - 1 DO
+	    FOR #j := 0 TO #n - 1 DO
+	        #L[#i * #n + #j] := 0;
+	        #Lt[#i * #n + #j] := 0;
+	    END_FOR;
+	END_FOR;
+	FOR #i := 0 TO #n - 1 DO
+	    FOR #j := 0 TO #n - 1 DO
+	        #s := 0.0;
+	        IF #i > #j THEN
+	            IF #j > 0 THEN
+	                FOR #k := 0 TO #j - 1 DO
+	                    #s := #s + #L[#i * #n + #k] * #L[#j * #n + #k];
+	                END_FOR;
+	            END_IF;
+	            #L[#i * #n + #j] := (#A[#i * #n + #j] - #s) / #L[#j * #n + #j];
+	        ELSIF #i = #j THEN
+	            IF #j > 0 THEN
+	                FOR #k := 0 TO #j - 1 DO
+	                    #s := #s + #L[#i * #n + #k] * #L[#i * #n + #k];
+	                END_FOR;
+	            END_IF;
+	            #L[#i * #n + #i] := SQRT(#A[#i * #n + #j] - #s);
+	        END_IF;
+	    END_FOR;
+	END_FOR;
+	
+	FOR #i := 0 TO #n - 1 DO
+	    #L[#i * #n + #i] := 1 / #L[#i * #n + #i];
+	    #Lt[#i * #n + #i] := #L[#i * #n + #i];
+	END_FOR;
+	FOR #i := 1 TO #n - 1 DO
+	    FOR #j := 0 TO #i - 1 DO
+	        #s := 0;
+	        FOR #k := #j TO #i - 1 DO
+	            #s := #s + #L[#i * #n + #k] * #L[#k * #n + #j];
+	        END_FOR;
+	        #L[#i * #n + #j] := - #L[#i * #n + #i] * #s;
+	        #Lt[#j * #n + #i] := #L[#i * #n + #j];
+	    END_FOR;
+	END_FOR;
+	"Mul"(A:=#Lt, B:=#L,nca:=#n,ncb:=#n,nra:=#n,nrb:=#n, C=>#Ainv);
+	
+END_FUNCTION
+

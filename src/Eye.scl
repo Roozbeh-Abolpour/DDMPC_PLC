@@ -1,0 +1,29 @@
+﻿FUNCTION "Eye" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      n : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      I : Array[0..99] of Real;
+   END_VAR
+
+   VAR_TEMP 
+      j : Int;
+      k : Int;
+   END_VAR
+
+
+BEGIN
+	FOR #j := 0 TO #n - 1 DO
+	    FOR #k := 0 TO #n - 1 DO
+	        IF #j = #k THEN
+	            #I[#j * #n + #k] := 1;
+	        ELSE
+	            #I[#j * #n + #k] := 0;
+	        END_IF;
+	    END_FOR;
+	END_FOR;
+END_FUNCTION
+
