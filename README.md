@@ -8,13 +8,13 @@ The project integrates **online system identification**, **predictive control**,
 
 ## 🔷 Key Contributions
 
-* **Fully data-driven control** (no prior model required)
-* **Online system identification** via Recursive Least Squares (RLS)
-* **Vectorized regression formulation** using Kronecker lifting
-* **Real-time MPC on PLC**
-* **Custom Quadratic Programming solver** (ellipsoid-based)
-* **Deterministic and memory-safe SCL implementation**
-* **Compatible with Siemens TIA Portal & PLCSIM**
+* Fully data-driven control (no prior model required)
+* Online system identification via Recursive Least Squares (RLS)
+* Vectorized regression formulation using Kronecker lifting
+* Real-time MPC on PLC
+* Custom Quadratic Programming solver (ellipsoid-based)
+* Deterministic and memory-safe SCL implementation
+* Compatible with Siemens TIA Portal & PLCSIM
 
 ---
 
@@ -22,20 +22,20 @@ The project integrates **online system identification**, **predictive control**,
 
 The framework combines three main components:
 
-1. **Linear Regression Model (LinReg)**
+### 1. Linear Regression Model (LinReg)
 
-   * Constructs regression matrix ( H ) and measurement vector ( z )
-   * Eliminates explicit Kronecker products via structured indexing
+* Constructs regression matrix `H` and measurement vector `z`
+* Avoids explicit Kronecker products via structured indexing
 
-2. **Recursive Least Squares (RLS)**
+### 2. Recursive Least Squares (RLS)
 
-   * Estimates system parameters online
-   * Updates model at each PLC scan cycle
+* Estimates system parameters online
+* Updates model at each PLC scan cycle
 
-3. **Model Predictive Control (DDMPC)**
+### 3. Model Predictive Control (DDMPC)
 
-   * Builds prediction model ( Y = Gx + HU )
-   * Solves constrained QP in real-time
+* Builds prediction model: `Y = Gx + HU`
+* Solves constrained QP in real-time
 
 ---
 
@@ -44,23 +44,41 @@ The framework combines three main components:
 ```
 .
 ├── src/
+│   ├── Add.scl
+│   ├── AddInPlace.scl
+│   ├── CholInv.scl
+│   ├── Congruence.scl
 │   ├── DDMPC.scl
+│   ├── DDMPC_DB.db
+│   ├── Data_Test.db
+│   ├── Dot.scl
+│   ├── ExtractSys.scl
+│   ├── Eye.scl
+│   ├── Kron.scl
 │   ├── LinReg.scl
-│   ├── RLS.scl
-│   ├── QuadProg.scl
+│   ├── MPCBounds.scl
+│   ├── Mul.scl
+│   ├── Ones.scl
+│   ├── Plant.scl
+│   ├── Plant_DB.db
 │   ├── Predict.scl
-│   ├── MatrixOps/
-│   └── Plant.scl
+│   ├── QuadProg.scl
+│   ├── RLS.scl
+│   ├── Row.scl
+│   ├── ScalarMul.scl
+│   ├── ScalarMulInPlace.scl
+│   ├── Trace.scl
+│   └── Transpose.scl
 │
 ├── docs/
 │   ├── DDMPC_Methodology.pdf
-│   ├── DDMPC_PLC_Implementation.pdf
+│   └── DDMPC_PLC_Implementation.pdf
 │
 ├── figures/
-│   ├── main.png
-│   ├── blocks.png
-│   ├── trace_y.png
-│   ├── trace_u.png
+│   ├── Blocks.bmp
+│   ├── Main.bmp
+│   ├── Tracey.bmp
+│   └── traceu.bmp
 │
 └── README.md
 ```
@@ -71,21 +89,21 @@ The framework combines three main components:
 
 The system is represented in a **vectorized regression form**:
 
-[
-z_k = \Psi_k \theta_k
-]
+```
+z_k = Psi_k * theta_k
+```
 
 where:
 
-* ( \theta_k ) contains the vectorized system matrices
-* ( \Psi_k ) is constructed using **Kronecker lifting**
-* ( z_k ) stacks next-state and output measurements
+* `theta_k` contains the vectorized system matrices
+* `Psi_k` is constructed via Kronecker lifting
+* `z_k` stacks next-state and output measurements
 
-The parameters are updated using **Recursive Least Squares (RLS)**:
+The parameters are updated using Recursive Least Squares (RLS):
 
-[
-\hat{\theta}_{k+1} = \hat{\theta}_k + K_k (z_k - \Psi_k \hat{\theta}_k)
-]
+```
+theta_{k+1} = theta_k + K_k (z_k - Psi_k theta_k)
+```
 
 ---
 
@@ -93,15 +111,15 @@ The parameters are updated using **Recursive Least Squares (RLS)**:
 
 The predictive model is:
 
-[
+```
 Y = Gx + HU
-]
+```
 
-The MPC problem is formulated as:
+The MPC problem is:
 
-[
-\min_U \frac{1}{2} U^T Q U + c^T U
-]
+```
+min (1/2) U^T Q U + c^T U
+```
 
 subject to:
 
@@ -114,8 +132,8 @@ The optimization is solved using a **custom ellipsoid-based QP solver**, designe
 
 ## 🔷 Implementation Details
 
-* Language: **Siemens SCL (TIA Portal)**
-* Execution: **PLCSIM (real-time emulation)**
+* Language: Siemens SCL (TIA Portal)
+* Execution: PLCSIM (real-time emulation)
 * No dynamic memory allocation
 * All matrix operations implemented manually
 * Fully deterministic execution
@@ -128,13 +146,13 @@ The optimization is solved using a **custom ellipsoid-based QP solver**, designe
 
 The system output tracks the reference despite nonlinear plant dynamics.
 
-![Output](figures/trace_y.png)
+![Output](figures/Tracey.bmp)
 
 ### Control Signal
 
 The control input remains bounded and smooth.
 
-![Control](figures/trace_u.png)
+![Control](figures/traceu.bmp)
 
 ---
 
@@ -142,10 +160,10 @@ The control input remains bounded and smooth.
 
 This project demonstrates that:
 
-* **Model-based control is not required** for MPC
-* **Online learning + control can run on PLCs**
-* Advanced optimization can be deployed in **industrial environments**
-* Data-driven control is feasible under **strict memory and timing constraints**
+* Model-based control is not required for MPC
+* Online learning and control can run on PLCs
+* Advanced optimization can be deployed in industrial environments
+* Data-driven control is feasible under strict memory and timing constraints
 
 ---
 
@@ -167,4 +185,4 @@ Control Systems | Optimization | Embedded Systems
 
 ## 🔷 License
 
-MIT License (or your preferred license)
+MIT License
